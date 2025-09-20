@@ -56,6 +56,7 @@ export async function getCgmReadingsAction(input: GetCgmReadingsInput) {
       return { success: true, data: result };
     } catch (e) {
       console.error(e);
-      return { success: false, error: 'Failed to retrieve CGM readings.' };
+      const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
+      return { success: false, error: `Failed to retrieve CGM readings: ${errorMessage}` };
     }
 }

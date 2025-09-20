@@ -10,6 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { cgmData as syntheticCgmData } from '@/lib/data';
+import { getUser } from '@/services/user';
 
 const GetCgmReadingsInputSchema = z.object({
   userId: z.string().describe("The user's ID."),
@@ -28,10 +29,10 @@ export type GetCgmReadingsOutput = z.infer<typeof GetCgmReadingsOutputSchema>;
 
 async function retrieveReadings(userId: string) {
   // In a real app, this would query a database for the user's CGM data.
-  // For this prototype, we return a synthetic dataset.
-  // We can add a check to see if we want to return data for a specific user
-  if (userId) {
-    return syntheticCgmData;
+  // For this prototype, we return a synthetic dataset if it matches the user.
+  const user = getUser();
+  if (userId === user.id) {
+    return user.cgmRecords;
   }
   return [];
 }
@@ -49,31 +50,30 @@ const getCgmReadingsTool = ai.defineTool(
   }
 );
 
-const prompt = ai.definePrompt({
-  name: 'cgmReadingsPrompt',
-  tools: [getCgmReadingsTool],
-  prompt: `The user wants to see their CGM readings. Use the getCgmReadingsTool to retrieve them. If there are no readings, inform the user that no records are available.`,
-});
-
-export const getCgmReadings = ai.defineFlow(
+const cgmReadingsFlow = ai.defineFlow(
   {
-    name: 'getCgmReadingsFlow',
+    name: 'cgmReadingsFlow',
     inputSchema: GetCgmReadingsInputSchema,
     outputSchema: GetCgmReadingsOutputSchema,
   },
   async (input) => {
-    const llmResponse = await prompt(input);
-    const toolResponse = llmResponse.toolRequest();
+    const llmResponse = await ai.generate({
+      prompt: `The user with ID ${input.userId} wants to see their CGM readings. Use the getCgmReadingsTool to retrieve them. If there are no readings, inform the user that no records are available.`,
+      tools: [getCgmReadingsTool],
+    });
 
-    if (toolResponse?.tool === 'getCgmReadingsTool') {
-      const toolOutput = await toolResponse.run();
-      const output = toolOutput.output as GetCgmReadingsOutput;
-      
-      if (output.readings && output.readings.length > 0) {
-        return output;
-      }
+    const toolRequest = llmResponse.toolRequest();
+    if (toolRequest) {
+      const toolResponse = await toolRequest.run();
+      return toolResponse.output as GetCgmReadingsOutput;
     }
-    
+
     return { readings: [] };
   }
 );
+
+export async function getCgmReadings(
+  input: GetCgmReadingsInput
+): Promise<GetCgmReadingsOutput> {
+  return cgmReadingsFlow(input);
+}

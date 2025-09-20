@@ -14,12 +14,13 @@ interface User {
     country: string;
     maritalStatus: 'single' | 'married' | 'divorced' | 'widowed';
     occupation: string;
+    cgmRecords: { date: string; glucose: number }[];
 }
 
 const mockUser: User = {
     id: '123',
-    name: 'Jane Doe',
-    email: 'jane.doe@example.com',
+    name: 'Alex Doe',
+    email: 'alex.doe@example.com',
     age: 30,
     height: 165,
     weight: 60,
@@ -29,6 +30,15 @@ const mockUser: User = {
     country: 'USA',
     maritalStatus: 'single',
     occupation: 'Software Engineer',
+    cgmRecords: [
+        { date: 'May 1', glucose: 110 },
+        { date: 'May 2', glucose: 125 },
+        { date: 'May 3', glucose: 105 },
+        { date: 'May 4', glucose: 130 },
+        { date: 'May 5', glucose: 140 },
+        { date: 'May 6', glucose: 120 },
+        { date: 'May 7', glucose: 135 },
+    ],
 };
 
 export function getUser(): User {
