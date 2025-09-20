@@ -63,6 +63,7 @@ export async function getAuthenticatedUser(currentUser?: Partial<User> | null): 
         };
     }
     
+    // The original Firebase logic is kept as a fallback but won't be hit in the simplified flow.
     const firebaseUser = auth.currentUser;
     if (!firebaseUser) {
         return null;

@@ -67,8 +67,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isLoggedIn = localStorage.getItem('isLoggedIn');
     const storedUser = localStorage.getItem('user');
     if (isLoggedIn === 'true' && storedUser) {
-      setUser(JSON.parse(storedUser));
-       getAuthenticatedUser(JSON.parse(storedUser)).then(details => {
+      const parsedUser = JSON.parse(storedUser);
+      setUser(parsedUser);
+       getAuthenticatedUser(parsedUser).then(details => {
          setUserDetails(details);
          setLoading(false);
        });
@@ -80,7 +81,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, pass: string) => {
      console.log('Bypassing Firebase sign-in');
      localStorage.setItem('isLoggedIn', 'true');
-     const currentUser = { ...mockUser, email };
+     // To make sign-in more realistic in this mock setup, let's try to find if this user signed up before.
+     const storedUser = localStorage.getItem('user');
+     let currentUser;
+     if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        if (parsedUser.email === email) {
+            currentUser = parsedUser;
+        }
+     }
+     
+     if (!currentUser) {
+        // If user not found, create one with a default name from the email.
+        const displayName = email.split('@')[0];
+        currentUser = { ...mockUser, email, displayName };
+     }
+
      localStorage.setItem('user', JSON.stringify(currentUser));
      setUser(currentUser as User);
      const details = await getAuthenticatedUser(currentUser);
@@ -91,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (email: string, pass: string, firstName: string, lastName: string) => {
     console.log('Bypassing Firebase sign-up');
     const displayName = `${firstName} ${lastName}`;
-    const currentUser = { ...mockUser, email, displayName };
+    const currentUser = { ...mockUser, uid: `mock-${email}`, email, displayName };
     localStorage.setItem('isLoggedIn', 'true');
     localStorage.setItem('user', JSON.stringify(currentUser));
     setUser(currentUser as User);
