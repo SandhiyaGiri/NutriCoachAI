@@ -27,11 +27,9 @@ const GetCgmReadingsOutputSchema = z.object({
 export type GetCgmReadingsOutput = z.infer<typeof GetCgmReadingsOutputSchema>;
 
 async function retrieveReadings(userId: string) {
-  // In a real app, this would query a database for the user's CGM data.
-  // For this prototype, we return a synthetic dataset if it matches the user.
   const user = await getAuthenticatedUser();
   if (user && userId === user.id) {
-    return user.cgmRecords;
+    return user.cgmRecords || [];
   }
   return [];
 }
@@ -59,20 +57,28 @@ const cgmReadingsFlow = ai.defineFlow(
     const llmResponse = await ai.generate({
       prompt: `The user with ID ${input.userId} wants to see their CGM readings. Use the getCgmReadingsTool to retrieve them. If there are no readings, inform the user that no records are available.`,
       tools: [getCgmReadingsTool],
+      model: 'googleai/gemini-2.5-flash'
     });
 
+    // Check for tool requests and execute them
     const toolRequest = llmResponse.toolRequest();
     if (toolRequest) {
       const toolResponse = await toolRequest.run();
       return toolResponse.output as GetCgmReadingsOutput;
     }
 
-    return { readings: [] };
+    // Fallback if no tool is called (e.g., if the model decides not to use it)
+    const readings = await retrieveReadings(input.userId);
+    return { readings };
   }
 );
 
 export async function getCgmReadings(
   input: GetCgmReadingsInput
 ): Promise<GetCgmReadingsOutput> {
-  return cgmReadingsFlow(input);
+  const result = await cgmReadingsFlow(input);
+  if (!result.readings || result.readings.length === 0) {
+      return { readings: [] };
+  }
+  return result;
 }

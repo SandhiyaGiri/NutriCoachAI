@@ -18,23 +18,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { getAuthenticatedUser } from '@/services/user';
-
-interface UserDetails {
-    id: string;
-    name: string;
-    email: string | null;
-    age: number;
-    height: number;
-    weight: number;
-    gender: 'female' | 'male' | 'other' | 'prefer-not-to-say';
-    dietaryPreference: string;
-    city: string;
-    country: string;
-    maritalStatus: 'single' | 'married' | 'divorced' | 'widowed';
-    occupation: string;
-    cgmRecords: { date: string; glucose: number }[];
-}
+import { getAuthenticatedUser, type UserDetails } from '@/services/user';
 
 // This is a mock user for the simplified auth flow
 const mockUser = {
@@ -111,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('isLoggedIn', 'true');
     localStorage.setItem('user', JSON.stringify(currentUser));
     setUser(currentUser as User);
-    const details = await getAuthenticatedUser(currentUser);
+    const details = await getAuthenticatedUser(currentUser, { name: displayName });
     setUserDetails(details);
     return Promise.resolve();
   };

@@ -72,7 +72,6 @@ const GeneralQnaWidget: FC = () => {
 
     const response = await answerGeneralQueryAction({
         query: data.query,
-        name: user?.displayName || 'there',
     });
 
     if (response.success && response.data) {

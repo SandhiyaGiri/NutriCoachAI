@@ -9,7 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import { getAuthenticatedUser } from '@/services/user';
 
 const MealPlanInputSchema = z.object({

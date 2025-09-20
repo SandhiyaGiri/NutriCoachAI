@@ -8,11 +8,11 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
+import { getAuthenticatedUser } from '@/services/user';
 
 const AnswerGeneralQueryInputSchema = z.object({
   query: z.string().describe('The general question from the user.'),
-  name: z.string().describe("The user's name.").default('Jane Doe'),
 });
 export type AnswerGeneralQueryInput = z.infer<typeof AnswerGeneralQueryInputSchema>;
 
@@ -27,9 +27,15 @@ export async function answerGeneralQuery(input: AnswerGeneralQueryInput): Promis
 
 const prompt = ai.definePrompt({
   name: 'answerGeneralQueryPrompt',
-  input: {schema: AnswerGeneralQueryInputSchema},
+  input: {schema: z.object({
+    query: z.string(),
+    name: z.string(),
+    dietaryPreference: z.string(),
+  })},
   output: {schema: AnswerGeneralQueryOutputSchema},
-  prompt: `You are a helpful AI assistant. Your user's name is {{name}}. Please address them by name where it feels natural. Answer the following question to the best of your ability:\n\nQuestion: {{{query}}}`,
+  prompt: `You are a helpful AI assistant. Your user's name is {{name}}. Please address them by name where it feels natural.
+  The user's dietary preference is {{dietaryPreference}}.
+  Answer the following question to the best of your ability, keeping in mind the user's profile information:\n\nQuestion: {{{query}}}`,
 });
 
 const answerGeneralQueryFlow = ai.defineFlow(
@@ -39,7 +45,12 @@ const answerGeneralQueryFlow = ai.defineFlow(
     outputSchema: AnswerGeneralQueryOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const user = await getAuthenticatedUser();
+    const {output} = await prompt({
+        ...input,
+        name: user?.name || 'there',
+        dietaryPreference: user?.dietaryPreference || 'not specified',
+    });
     return output!;
   }
 );
