@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Loader2, DatabaseZap } from 'lucide-react';
-import { getUser } from '@/services/user';
+import { useAuth } from '@/hooks/use-auth';
 import {
   Table,
   TableBody,
@@ -28,14 +28,15 @@ const CgmRetrieval: FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<GetCgmReadingsOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const user = getUser();
+  const { user } = useAuth();
 
   const handleRetrieve = async () => {
+    if (!user) return;
     setIsLoading(true);
     setResult(null);
     setError(null);
 
-    const response = await getCgmReadingsAction({ userId: user.id });
+    const response = await getCgmReadingsAction({ userId: user.uid });
 
     if (response.success && response.data) {
       setResult(response.data);
@@ -56,7 +57,7 @@ const CgmRetrieval: FC = () => {
       <CardFooter>
         <Button
           onClick={handleRetrieve}
-          disabled={isLoading}
+          disabled={isLoading || !user}
           className="w-full"
         >
           {isLoading ? (

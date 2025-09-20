@@ -10,7 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { getUser } from '@/services/user';
+import { getAuthenticatedUser } from '@/services/user';
 
 const MealPlanInputSchema = z.object({
   dietaryPreference: z
@@ -64,8 +64,8 @@ const mealPlanFlow = ai.defineFlow(
     outputSchema: MealPlanOutputSchema,
   },
   async input => {
-    const user = getUser();
-    const finalDietaryPreference = input.dietaryPreference || user.dietaryPreference || 'Anything';
+    const user = await getAuthenticatedUser();
+    const finalDietaryPreference = input.dietaryPreference || user?.dietaryPreference || 'Anything';
     
     const {output} = await mealPlanPrompt({...input, finalDietaryPreference});
     return output!;

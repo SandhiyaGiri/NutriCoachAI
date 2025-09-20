@@ -9,8 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { cgmData as syntheticCgmData } from '@/lib/data';
-import { getUser } from '@/services/user';
+import { getAuthenticatedUser } from '@/services/user';
 
 const GetCgmReadingsInputSchema = z.object({
   userId: z.string().describe("The user's ID."),
@@ -30,8 +29,8 @@ export type GetCgmReadingsOutput = z.infer<typeof GetCgmReadingsOutputSchema>;
 async function retrieveReadings(userId: string) {
   // In a real app, this would query a database for the user's CGM data.
   // For this prototype, we return a synthetic dataset if it matches the user.
-  const user = getUser();
-  if (userId === user.id) {
+  const user = await getAuthenticatedUser();
+  if (user && userId === user.id) {
     return user.cgmRecords;
   }
   return [];

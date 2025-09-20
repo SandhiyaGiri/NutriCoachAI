@@ -1,7 +1,9 @@
 'use client';
 
 import type { FC } from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/use-auth';
 import {
   cgmData as initialCgmData,
   moodData as initialMoodData,
@@ -20,10 +22,19 @@ import MealPlanGenerator from '@/components/dashboard/MealPlanGenerator';
 import GeneralQnaWidget from '@/components/dashboard/GeneralQnaWidget';
 import { Separator } from '@/components/ui/separator';
 import CgmRetrieval from '@/components/dashboard/CgmRetrieval';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const DashboardPage: FC = () => {
+  const { user, loading } = useAuth();
+  const router = useRouter();
   const [cgmData, setCgmData] = useState<CgmDataPoint[]>(initialCgmData);
   const [moodData, setMoodData] = useState<MoodDataPoint[]>(initialMoodData);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/signin');
+    }
+  }, [user, loading, router]);
 
   const handleLogCgm = (glucose: number): void => {
     const newEntry: CgmDataPoint = {
@@ -47,6 +58,44 @@ const DashboardPage: FC = () => {
     };
     setMoodData(prevData => [...prevData.slice(1), newEntry]);
   };
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-screen w-full flex-col bg-background">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+          <Skeleton className="h-8 w-36" />
+          <div className="ml-auto flex flex-col items-end gap-1">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-3 w-40" />
+          </div>
+        </header>
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+          <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
+            <Card className="shadow-md">
+              <CardHeader>
+                <CardTitle>
+                  <Skeleton className="h-6 w-3/4" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-[300px] w-full" />
+              </CardContent>
+            </Card>
+            <Card className="shadow-md">
+              <CardHeader>
+                <CardTitle>
+                  <Skeleton className="h-6 w-3/4" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-[300px] w-full" />
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">

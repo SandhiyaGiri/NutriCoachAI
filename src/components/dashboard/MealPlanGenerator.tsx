@@ -36,7 +36,7 @@ import {
 } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Sparkles } from 'lucide-react';
-import { getUser } from '@/services/user';
+import { useAuth } from '@/hooks/use-auth';
 
 const formSchema = z.object({
   dietaryPreference: z.string().optional(),
@@ -52,12 +52,12 @@ const MealPlanGenerator: FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<MealPlanOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const user = getUser();
+  const { userDetails } = useAuth();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      dietaryPreference: user.dietaryPreference,
+      dietaryPreference: userDetails?.dietaryPreference,
       medicalConditions: 'None',
       mood: 'Neutral',
       cgmData: '120 mg/dL at 9:00 AM',

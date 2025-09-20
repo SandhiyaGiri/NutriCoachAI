@@ -28,7 +28,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Bot, Loader2, MessageSquareQuote, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getUser } from '@/services/user';
+import { useAuth } from '@/hooks/use-auth';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -44,7 +44,7 @@ const GeneralQnaWidget: FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const user = getUser();
+  const { user } = useAuth();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -68,7 +68,7 @@ const GeneralQnaWidget: FC = () => {
 
     const response = await answerGeneralQueryAction({
         query: data.query,
-        name: user.name,
+        name: user?.displayName || 'there',
     });
 
     if (response.success && response.data) {

@@ -1,10 +1,12 @@
 // This is a synthetic user service.
 // In a real application, this would be replaced by a proper user management system.
 
-interface User {
+import { auth } from '@/lib/firebase';
+
+interface UserDetails {
     id: string;
     name: string;
-    email: string;
+    email: string | null;
     age: number;
     height: number;
     weight: number;
@@ -17,10 +19,7 @@ interface User {
     cgmRecords: { date: string; glucose: number }[];
 }
 
-const mockUser: User = {
-    id: '123',
-    name: 'Alex Doe',
-    email: 'alex.doe@example.com',
+const mockUserDetails: Omit<UserDetails, 'id' | 'name' | 'email'> = {
     age: 30,
     height: 165,
     weight: 60,
@@ -41,7 +40,18 @@ const mockUser: User = {
     ],
 };
 
-export function getUser(): User {
-    // In a real app, you would fetch the current logged-in user's data.
-    return mockUser;
+export async function getAuthenticatedUser(): Promise<UserDetails | null> {
+    const firebaseUser = auth.currentUser;
+    if (!firebaseUser) {
+        return null;
+    }
+
+    // In a real app, you would fetch the user's profile from a database (like Firestore)
+    // using firebaseUser.uid. For this prototype, we'll merge the auth details with mock data.
+    return {
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName || 'User',
+        email: firebaseUser.email,
+        ...mockUserDetails
+    };
 }
