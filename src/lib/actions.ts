@@ -1,0 +1,46 @@
+'use server';
+
+import {
+  generateMealPlan,
+  type MealPlanInput,
+} from '@/ai/flows/meal-plan-generation';
+import {
+  categorizeFoodIntake,
+  type CategorizeFoodIntakeInput,
+} from '@/ai/flows/food-intake-categorization';
+import {
+  answerGeneralQuery,
+  type AnswerGeneralQueryInput,
+} from '@/ai/flows/interrupt-agent-q-and-a';
+
+export async function generateMealPlanAction(input: MealPlanInput) {
+  try {
+    const result = await generateMealPlan(input);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to generate meal plan.' };
+  }
+}
+
+export async function categorizeFoodIntakeAction(
+  input: CategorizeFoodIntakeInput
+) {
+  try {
+    const result = await categorizeFoodIntake(input);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to categorize food intake.' };
+  }
+}
+
+export async function answerGeneralQueryAction(input: AnswerGeneralQueryInput) {
+  try {
+    const result = await answerGeneralQuery(input);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to answer the question.' };
+  }
+}
