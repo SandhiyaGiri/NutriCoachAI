@@ -12,6 +12,7 @@ import {z} from 'genkit';
 
 const AnswerGeneralQueryInputSchema = z.object({
   query: z.string().describe('The general question from the user.'),
+  name: z.string().describe("The user's name.").default('Jane Doe'),
 });
 export type AnswerGeneralQueryInput = z.infer<typeof AnswerGeneralQueryInputSchema>;
 
@@ -28,7 +29,7 @@ const prompt = ai.definePrompt({
   name: 'answerGeneralQueryPrompt',
   input: {schema: AnswerGeneralQueryInputSchema},
   output: {schema: AnswerGeneralQueryOutputSchema},
-  prompt: `You are a helpful AI assistant. Answer the following question to the best of your ability:\n\nQuestion: {{{query}}}`,
+  prompt: `You are a helpful AI assistant. Your user's name is {{name}}. Please address them by name where it feels natural. Answer the following question to the best of your ability:\n\nQuestion: {{{query}}}`,
 });
 
 const answerGeneralQueryFlow = ai.defineFlow(

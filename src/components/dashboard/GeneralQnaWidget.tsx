@@ -64,7 +64,11 @@ const GeneralQnaWidget: FC = () => {
     setIsLoading(true);
     form.reset();
 
-    const response = await answerGeneralQueryAction(data);
+    const response = await answerGeneralQueryAction({
+        query: data.query,
+        // In a real app, this would come from user session
+        name: 'Jane Doe',
+    });
 
     if (response.success && response.data) {
       const assistantMessage: Message = {
