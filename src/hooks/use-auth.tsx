@@ -36,8 +36,17 @@ interface UserDetails {
     cgmRecords: { date: string; glucose: number }[];
 }
 
+// This is a mock user for the simplified auth flow
+const mockUser = {
+  uid: 'mock-user-id',
+  email: 'user@example.com',
+  displayName: 'Jane Doe',
+  photoURL: null,
+};
+
+
 interface AuthContextType {
-  user: User | null;
+  user: Partial<User> | null;
   userDetails: UserDetails | null;
   loading: boolean;
   signIn: (email: string, pass: string) => Promise<any>;
@@ -49,50 +58,59 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<Partial<User> | null>(null);
   const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
-      if (firebaseUser) {
-        const details = await getAuthenticatedUser();
-        setUserDetails(details);
-      } else {
-        setUserDetails(null);
-      }
+   useEffect(() => {
+    // Check if user is "logged in" from a previous session
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    if (isLoggedIn === 'true') {
+      setUser(mockUser as User);
+       getAuthenticatedUser().then(details => {
+         setUserDetails(details);
+         setLoading(false);
+       });
+    } else {
       setLoading(false);
-    });
-
-    return () => unsubscribe();
+    }
   }, []);
 
-  const signIn = (email: string, pass: string) => {
-    return signInWithEmailAndPassword(auth, email, pass);
+  const signIn = async (email: string, pass: string) => {
+     console.log('Bypassing Firebase sign-in');
+     localStorage.setItem('isLoggedIn', 'true');
+     setUser(mockUser as User);
+     const details = await getAuthenticatedUser();
+     setUserDetails(details);
+     return Promise.resolve();
   };
 
   const signUp = async (email: string, pass: string, firstName: string, lastName: string) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-    await updateProfile(userCredential.user, {
-        displayName: `${firstName} ${lastName}`,
-    });
-    // Re-fetch user to get updated profile
+    console.log('Bypassing Firebase sign-up');
+    localStorage.setItem('isLoggedIn', 'true');
+    setUser({ ...mockUser, displayName: `${firstName} ${lastName}` } as User);
     const details = await getAuthenticatedUser();
     setUserDetails(details);
-    setUser(auth.currentUser);
-    return userCredential;
+    return Promise.resolve();
   };
 
-  const signInWithGoogle = () => {
-    const provider = new GoogleAuthProvider();
-    return signInWithPopup(auth, provider);
+  const signInWithGoogle = async () => {
+    console.log('Bypassing Firebase Google sign-in');
+    localStorage.setItem('isLoggedIn', 'true');
+    setUser(mockUser as User);
+    const details = await getAuthenticatedUser();
+    setUserDetails(details);
+    return Promise.resolve();
   };
 
 
 
-  const signOut = () => {
-    return firebaseSignOut(auth);
+  const signOut = async () => {
+    console.log('Signing out');
+    localStorage.removeItem('isLoggedIn');
+    setUser(null);
+    setUserDetails(null);
+    return Promise.resolve();
   };
 
   const value = { user, userDetails, loading, signIn, signUp, signInWithGoogle, signOut };

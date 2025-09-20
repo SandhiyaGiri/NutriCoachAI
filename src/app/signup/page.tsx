@@ -170,6 +170,7 @@ export default function SignUpPage() {
             className="mt-4 w-full"
             onClick={handleGoogleSignIn}
             disabled={isLoading}
+            suppressHydrationWarning
           >
             {isLoading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

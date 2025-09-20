@@ -41,13 +41,26 @@ const mockUserDetails: Omit<UserDetails, 'id' | 'name' | 'email'> = {
 };
 
 export async function getAuthenticatedUser(): Promise<UserDetails | null> {
+    // In a real app, you would fetch the user's profile from a database (like Firestore)
+    // using firebaseUser.uid. For this prototype, we'll merge auth details with mock data.
+    
+    // For the simplified flow, we check local storage and return a mock user.
+    const isLoggedIn = typeof window !== 'undefined' && localStorage.getItem('isLoggedIn');
+
+    if (isLoggedIn) {
+        return {
+            id: 'mock-user-id',
+            name: 'Jane Doe',
+            email: 'user@example.com',
+            ...mockUserDetails
+        };
+    }
+    
     const firebaseUser = auth.currentUser;
     if (!firebaseUser) {
         return null;
     }
 
-    // In a real app, you would fetch the user's profile from a database (like Firestore)
-    // using firebaseUser.uid. For this prototype, we'll merge the auth details with mock data.
     return {
         id: firebaseUser.uid,
         name: firebaseUser.displayName || 'User',
