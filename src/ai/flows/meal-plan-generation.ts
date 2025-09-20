@@ -10,10 +10,12 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getUser } from '@/services/user';
 
 const MealPlanInputSchema = z.object({
   dietaryPreference: z
     .string()
+    .optional()
     .describe('The dietary preference of the user (e.g., vegetarian, vegan, gluten-free).'),
   medicalConditions: z
     .string()
@@ -40,11 +42,14 @@ export async function generateMealPlan(input: MealPlanInput): Promise<MealPlanOu
 
 const mealPlanPrompt = ai.definePrompt({
   name: 'mealPlanPrompt',
-  input: {schema: MealPlanInputSchema},
+  input: {schema: z.object({
+    ...MealPlanInputSchema.shape,
+    finalDietaryPreference: z.string(),
+  })},
   output: {schema: MealPlanOutputSchema},
   prompt: `You are a registered dietitian. Generate a personalized 3-meal plan for the user based on the following information:
 
-Dietary preference: {{{dietaryPreference}}}
+Dietary preference: {{{finalDietaryPreference}}}
 Medical conditions: {{{medicalConditions}}}
 Current mood: {{{mood}}}
 CGM data: {{{cgmData}}}
@@ -59,7 +64,10 @@ const mealPlanFlow = ai.defineFlow(
     outputSchema: MealPlanOutputSchema,
   },
   async input => {
-    const {output} = await mealPlanPrompt(input);
+    const user = getUser();
+    const finalDietaryPreference = input.dietaryPreference || user.dietaryPreference || 'Anything';
+    
+    const {output} = await mealPlanPrompt({...input, finalDietaryPreference});
     return output!;
   }
 );

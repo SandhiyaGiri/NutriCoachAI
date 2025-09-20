@@ -12,6 +12,11 @@ import {
   answerGeneralQuery,
   type AnswerGeneralQueryInput,
 } from '@/ai/flows/interrupt-agent-q-and-a';
+import {
+  getCgmReadings,
+  type GetCgmReadingsInput,
+} from '@/ai/flows/cgm-readings-retrieval';
+
 
 export async function generateMealPlanAction(input: MealPlanInput) {
   try {
@@ -43,4 +48,14 @@ export async function answerGeneralQueryAction(input: AnswerGeneralQueryInput) {
     console.error(error);
     return { success: false, error: 'Failed to answer the question.' };
   }
+}
+
+export async function getCgmReadingsAction(input: GetCgmReadingsInput) {
+    try {
+      const result = await getCgmReadings(input);
+      return { success: true, data: result };
+    } catch (e) {
+      console.error(e);
+      return { success: false, error: 'Failed to retrieve CGM readings.' };
+    }
 }

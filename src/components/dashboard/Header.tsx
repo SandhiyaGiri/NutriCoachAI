@@ -1,7 +1,9 @@
 import type { FC } from 'react';
 import { Logo } from '@/components/icons';
+import { getUser } from '@/services/user';
 
 const Header: FC = () => {
+  const user = getUser();
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
       <div className="flex items-center gap-2">
@@ -10,7 +12,7 @@ const Header: FC = () => {
       </div>
       <div className="ml-auto flex flex-col items-end">
         <p className="text-sm font-medium text-foreground">
-          Hello, Jane Doe!
+          Hello, {user.name}!
         </p>
         <p className="text-xs text-muted-foreground">
           How can I assist you today?

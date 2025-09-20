@@ -19,6 +19,7 @@ import FoodIntakeForm from '@/components/dashboard/FoodIntakeForm';
 import MealPlanGenerator from '@/components/dashboard/MealPlanGenerator';
 import GeneralQnaWidget from '@/components/dashboard/GeneralQnaWidget';
 import { Separator } from '@/components/ui/separator';
+import CgmRetrieval from '@/components/dashboard/CgmRetrieval';
 
 const DashboardPage: FC = () => {
   const [cgmData, setCgmData] = useState<CgmDataPoint[]>(initialCgmData);
@@ -84,6 +85,7 @@ const DashboardPage: FC = () => {
           <div className="space-y-4">
              <FoodIntakeForm />
              <MealPlanGenerator />
+             <CgmRetrieval />
           </div>
         </div>
       </main>

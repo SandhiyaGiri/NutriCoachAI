@@ -36,9 +36,10 @@ import {
 } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Sparkles } from 'lucide-react';
+import { getUser } from '@/services/user';
 
 const formSchema = z.object({
-  dietaryPreference: z.string().min(1, 'Required'),
+  dietaryPreference: z.string().optional(),
   medicalConditions: z.string().min(1, 'Required'),
   mood: z.string().min(1, 'Required'),
   cgmData: z.string().min(1, 'Required'),
@@ -51,11 +52,12 @@ const MealPlanGenerator: FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<MealPlanOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const user = getUser();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      dietaryPreference: 'Anything',
+      dietaryPreference: user.dietaryPreference,
       medicalConditions: 'None',
       mood: 'Neutral',
       cgmData: '120 mg/dL at 9:00 AM',
@@ -99,10 +101,10 @@ const MealPlanGenerator: FC = () => {
               name="dietaryPreference"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Dietary Preference</FormLabel>
+                  <FormLabel>Dietary Preference (leave blank to use profile setting)</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder="Select a preference..." /></SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {dietaryPreferences.map(pref => (
