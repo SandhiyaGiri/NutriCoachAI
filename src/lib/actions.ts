@@ -16,6 +16,10 @@ import {
   getCgmReadings,
   type GetCgmReadingsInput,
 } from '@/ai/flows/cgm-readings-retrieval';
+import {
+  textToSpeech,
+  type TextToSpeechInput
+} from '@/ai/flows/text-to-speech';
 
 
 export async function generateMealPlanAction(input: MealPlanInput) {
@@ -58,5 +62,16 @@ export async function getCgmReadingsAction(input: GetCgmReadingsInput) {
       console.error(e);
       const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
       return { success: false, error: `Failed to retrieve CGM readings: ${errorMessage}` };
+    }
+}
+
+export async function textToSpeechAction(input: TextToSpeechInput) {
+    try {
+        const result = await textToSpeech(input);
+        return { success: true, data: result };
+    } catch (e) {
+        console.error(e);
+        const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
+        return { success: false, error: `Failed to generate speech: ${errorMessage}` };
     }
 }

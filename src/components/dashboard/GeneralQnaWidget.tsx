@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { answerGeneralQueryAction } from '@/lib/actions';
+import { answerGeneralQueryAction, textToSpeechAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -43,7 +43,11 @@ type FormData = z.infer<typeof formSchema>;
 const GeneralQnaWidget: FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { user } = useAuth();
 
   const form = useForm<FormData>({
@@ -87,6 +91,67 @@ const GeneralQnaWidget: FC = () => {
     }
     setIsLoading(false);
   };
+  
+  const handleTextToSpeech = async (text: string) => {
+    setIsPlaying(true);
+    const response = await textToSpeechAction({ text });
+    if (response.success && response.data) {
+        const audio = new Audio(response.data.audio);
+        audioRef.current = audio;
+        audio.play();
+        audio.onended = () => {
+            setIsPlaying(false);
+            audioRef.current = null;
+        }
+    } else {
+        console.error("Failed to generate audio:", response.error);
+        setIsPlaying(false);
+    }
+  };
+
+  const handleSpeechToText = () => {
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      setIsRecording(false);
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Your browser does not support Speech Recognition.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+        setIsRecording(true);
+    };
+
+    recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+            .map(result => result[0])
+            .map(result => result.transcript)
+            .join('');
+        form.setValue('query', transcript);
+    };
+
+    recognition.onerror = (event) => {
+        console.error("Speech recognition error:", event.error);
+        setIsRecording(false);
+    };
+
+    recognition.onend = () => {
+        setIsRecording(false);
+    };
+
+    recognition.start();
+  };
+
 
   return (
     <Sheet>
@@ -138,7 +203,8 @@ const GeneralQnaWidget: FC = () => {
                         size="icon"
                         variant="ghost"
                         className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full opacity-0 transition-opacity group-hover:opacity-100"
-                        // onClick={() => handleTextToSpeech(message.content)}
+                        onClick={() => handleTextToSpeech(message.content)}
+                        disabled={isPlaying}
                       >
                         <Volume2 className="h-4 w-4" />
                         <span className="sr-only">Read aloud</span>
@@ -192,8 +258,11 @@ const GeneralQnaWidget: FC = () => {
                      <Button
                       size="icon"
                       variant="ghost"
-                      className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                      // onClick={handleSpeechToText}
+                      className={cn(
+                        "absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7",
+                        isRecording && "text-destructive"
+                      )}
+                      onClick={handleSpeechToText}
                       disabled={isLoading}
                       type="button"
                     >
