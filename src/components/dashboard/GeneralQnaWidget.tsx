@@ -26,7 +26,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, Loader2, MessageSquareQuestion, User } from 'lucide-react';
+import { Bot, Loader2, MessageSquareQuote, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Message {
@@ -90,7 +90,7 @@ const GeneralQnaWidget: FC = () => {
           className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-lg"
           size="icon"
         >
-          <MessageSquareQuestion className="h-8 w-8" />
+          <MessageSquareQuote className="h-8 w-8" />
           <span className="sr-only">Ask a Question</span>
         </Button>
       </SheetTrigger>
