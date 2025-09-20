@@ -65,9 +65,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    useEffect(() => {
     // Check if user is "logged in" from a previous session
     const isLoggedIn = localStorage.getItem('isLoggedIn');
-    if (isLoggedIn === 'true') {
-      setUser(mockUser as User);
-       getAuthenticatedUser().then(details => {
+    const storedUser = localStorage.getItem('user');
+    if (isLoggedIn === 'true' && storedUser) {
+      setUser(JSON.parse(storedUser));
+       getAuthenticatedUser(JSON.parse(storedUser)).then(details => {
          setUserDetails(details);
          setLoading(false);
        });
@@ -79,17 +80,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, pass: string) => {
      console.log('Bypassing Firebase sign-in');
      localStorage.setItem('isLoggedIn', 'true');
-     setUser(mockUser as User);
-     const details = await getAuthenticatedUser();
+     const currentUser = { ...mockUser, email };
+     localStorage.setItem('user', JSON.stringify(currentUser));
+     setUser(currentUser as User);
+     const details = await getAuthenticatedUser(currentUser);
      setUserDetails(details);
      return Promise.resolve();
   };
 
   const signUp = async (email: string, pass: string, firstName: string, lastName: string) => {
     console.log('Bypassing Firebase sign-up');
+    const displayName = `${firstName} ${lastName}`;
+    const currentUser = { ...mockUser, email, displayName };
     localStorage.setItem('isLoggedIn', 'true');
-    setUser({ ...mockUser, displayName: `${firstName} ${lastName}` } as User);
-    const details = await getAuthenticatedUser();
+    localStorage.setItem('user', JSON.stringify(currentUser));
+    setUser(currentUser as User);
+    const details = await getAuthenticatedUser(currentUser);
     setUserDetails(details);
     return Promise.resolve();
   };
@@ -97,8 +103,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = async () => {
     console.log('Bypassing Firebase Google sign-in');
     localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('user', JSON.stringify(mockUser));
     setUser(mockUser as User);
-    const details = await getAuthenticatedUser();
+    const details = await getAuthenticatedUser(mockUser);
     setUserDetails(details);
     return Promise.resolve();
   };
@@ -108,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     console.log('Signing out');
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('user');
     setUser(null);
     setUserDetails(null);
     return Promise.resolve();

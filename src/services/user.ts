@@ -2,6 +2,7 @@
 // In a real application, this would be replaced by a proper user management system.
 
 import { auth } from '@/lib/firebase';
+import type { User } from 'firebase/auth';
 
 interface UserDetails {
     id: string;
@@ -40,18 +41,24 @@ const mockUserDetails: Omit<UserDetails, 'id' | 'name' | 'email'> = {
     ],
 };
 
-export async function getAuthenticatedUser(): Promise<UserDetails | null> {
+export async function getAuthenticatedUser(currentUser?: Partial<User> | null): Promise<UserDetails | null> {
     // In a real app, you would fetch the user's profile from a database (like Firestore)
     // using firebaseUser.uid. For this prototype, we'll merge auth details with mock data.
     
     // For the simplified flow, we check local storage and return a mock user.
     const isLoggedIn = typeof window !== 'undefined' && localStorage.getItem('isLoggedIn');
+    const storedUser = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
 
-    if (isLoggedIn) {
+    let activeUser = currentUser;
+    if (!activeUser && isLoggedIn && storedUser) {
+        activeUser = JSON.parse(storedUser);
+    }
+    
+    if (activeUser) {
         return {
-            id: 'mock-user-id',
-            name: 'Jane Doe',
-            email: 'user@example.com',
+            id: activeUser.uid || 'mock-user-id',
+            name: activeUser.displayName || 'User',
+            email: activeUser.email || 'user@example.com',
             ...mockUserDetails
         };
     }

@@ -26,7 +26,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, Loader2, MessageSquareQuote, User } from 'lucide-react';
+import { Bot, Loader2, MessageSquareQuote, User, Mic, Volume2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -126,13 +126,24 @@ const GeneralQnaWidget: FC = () => {
                   )}
                   <div
                     className={cn(
-                      'max-w-[75%] rounded-lg p-3 text-sm',
+                      'max-w-[75%] rounded-lg p-3 text-sm group relative',
                       message.role === 'user'
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-muted'
                     )}
                   >
                     {message.content}
+                     {message.role === 'assistant' && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full opacity-0 transition-opacity group-hover:opacity-100"
+                        // onClick={() => handleTextToSpeech(message.content)}
+                      >
+                        <Volume2 className="h-4 w-4" />
+                        <span className="sr-only">Read aloud</span>
+                      </Button>
+                    )}
                   </div>
                   {message.role === 'user' && (
                     <Avatar className="h-8 w-8">
@@ -168,15 +179,27 @@ const GeneralQnaWidget: FC = () => {
                 control={form.control}
                 name="query"
                 render={({ field }) => (
-                  <FormItem className="flex-1">
+                  <FormItem className="relative flex-1">
                     <FormControl>
                       <Input
-                        placeholder="Type your question..."
+                        placeholder="Type or say something..."
                         {...field}
                         autoComplete="off"
                         disabled={isLoading}
+                        className="pr-10"
                       />
                     </FormControl>
+                     <Button
+                      size="icon"
+                      variant="ghost"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                      // onClick={handleSpeechToText}
+                      disabled={isLoading}
+                      type="button"
+                    >
+                      <Mic className="h-4 w-4" />
+                      <span className="sr-only">Use microphone</span>
+                    </Button>
                     <FormMessage />
                   </FormItem>
                 )}
