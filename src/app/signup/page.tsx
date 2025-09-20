@@ -92,7 +92,11 @@ export default function SignUpPage() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSignUp)} className="grid gap-4">
+            <form
+              onSubmit={form.handleSubmit(handleSignUp)}
+              className="grid gap-4"
+              suppressHydrationWarning
+            >
               <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}

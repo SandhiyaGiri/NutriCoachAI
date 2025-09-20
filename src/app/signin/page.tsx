@@ -89,6 +89,7 @@ export default function SignInPage() {
             <form
               onSubmit={form.handleSubmit(handleSignIn)}
               className="grid gap-4"
+              suppressHydrationWarning
             >
               <FormField
                 control={form.control}
